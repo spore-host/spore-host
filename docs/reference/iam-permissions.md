@@ -63,6 +63,11 @@ one was, on 2026-10-18 with spawn v0.134.0).
         "ec2:DescribeImages",
         "ec2:DescribeSubnets",
         "ec2:DescribeVpcs",
+        "ec2:DescribeVpcBlockPublicAccessOptions",
+        "ec2:DescribeVpcBlockPublicAccessExclusions",
+        "ec2:DescribeRouteTables",
+        "ec2:DescribeVpcEndpoints",
+        "ec2:DescribeNatGateways",
         "ec2:DescribeSecurityGroups",
         "ec2:DescribeKeyPairs",
         "ec2:DescribeAvailabilityZones",
@@ -398,6 +403,20 @@ it doesn't make an instance role a subset of your own permissions, which IAM
 can't express. If that matters in your account, an administrator should
 narrow the resource scopes in the boundary, or launch with `--instance-profile`
 naming a profile they manage.
+
+Before it creates anything, spawn reads the region's **VPC Block Public
+Access** settings with `ec2:DescribeVpcBlockPublicAccessOptions` and
+`ec2:DescribeVpcBlockPublicAccessExclusions`
+([spawn#1691](https://github.com/spore-host/spawn/issues/1691)). New Isengard
+and Merlon accounts are created with BPA set to `block-ingress`. Under it, an
+instance with a public IP can't reach S3 or EC2 and retires at boot, so spawn
+refuses that launch and says what to ask the account owner for. With
+`--subnet-id`, spawn also reads that subnet's route with
+`ec2:DescribeRouteTables`, `ec2:DescribeVpcEndpoints` and
+`ec2:DescribeNatGateways`. A subnet behind a NAT gateway that BPA lets
+through, or one with the VPC endpoints the instance needs, isn't refused.
+`--no-public-ip` reads the same three. Without these actions spawn can't tell:
+it warns and launches. `spawn doctor` makes the same check.
 
 After launching, spawn **verifies spored is running** by waiting for the
 `spawn:last-heartbeat` tag spored writes about once a minute, read with
