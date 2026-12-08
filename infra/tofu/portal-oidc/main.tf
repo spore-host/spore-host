@@ -584,6 +584,18 @@ resource "aws_iam_role_policy" "portal_e2e_teardown" {
   })
 }
 
+# The e2e setup launch goes through spawn-ts, which marks the shared-account
+# lifecycle lease (spawn-ts#143) before RunInstances. The grant is spawn's
+# customer-managed spore-host/spawn-user-lifecycle (created by
+# `spawn setup-account`, removed by `spawn setup-account --remove`, which also
+# detaches it), so this role carries exactly the lease actions spawn users get.
+# Attached out of band on 2026-12-07 with owner approval; recorded here so the
+# source matches. AttachRolePolicy is idempotent, so applying this is a no-op.
+resource "aws_iam_role_policy_attachment" "portal_e2e_teardown_lifecycle_lease" {
+  role       = aws_iam_role.portal_e2e_teardown.name
+  policy_arn = "arn:aws:iam::${local.account_id}:policy/spore-host/spawn-user-lifecycle"
+}
+
 # ── Outputs ────────────────────────────────────────────────────────────────────
 output "oidc_provider_arn" {
   value       = aws_iam_openid_connect_provider.globus.arn
