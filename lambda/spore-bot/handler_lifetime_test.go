@@ -95,7 +95,7 @@ func setupLifetimeFixture(t *testing.T, ddbDelay time.Duration) *lifetimeFixture
 	}
 	f.discordKey = priv
 
-	f.teamsKey, err = rsa.GenerateKey(rand.Reader, 2048)
+	f.teamsKey, err = rsa.GenerateKey(rand.Reader, 3072)
 	if err != nil {
 		t.Fatal(err)
 	}
