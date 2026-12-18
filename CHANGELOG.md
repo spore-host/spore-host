@@ -15,6 +15,10 @@ own changelogs for CLI releases.
 
 ### Security
 
+- **CI builds, tests and vuln-scans with Go 1.26.12** (`ci.yml`,
+  `security.yml`), for the Go advisories published 2026-12-08 and fixed in
+  1.26.12: GO-2026-7037, GO-2026-7039, GO-2026-7049 and GO-2026-7051. It was
+  1.26.11. All five Lambda modules scan clean under 1.26.12.
 - **spore-bot's `/notify` accepts only a SigV4-signed request from the instance it names** (`lambda/spore-bot`, `infra/tofu/spore-bot`, #702). It authenticated nobody: anyone who knew a workspace ID could post their own text, links included, into that workspace's channel webhook as spore-bot, and with a registered instance ID could DM or SMS its users. Now the caller must be the named instance's own role session (`assumed-role/<role>/<instance_id>`), as verified by Lambda through a new AWS_IAM Function URL on a `notify` alias (`notify_url`). An unsigned `/notify`, which is every one through the public URL the chat platforms use, gets a 401. DMs and SMS also need the instance's registrations to place it in the signer's account, and an instance registered only under another account is refused. Caller-written text is length-capped, stripped of control characters and escaped for Slack mrkdwn, and malformed DNS names and regions are dropped. The hosted bot is decommissioned (`public_endpoint_enabled = false`), so nothing is reachable today. Before it is re-enabled, spawn must sign spored's notifications and send them to `notify_url`.
 - **SECURITY.md describes the code as it is now** (#710). It's rewritten after the #649 fixes shipped in spawn v0.164.0/v0.165.0 and lagotto v0.70.0, and each section names the repo path that implements it. It covers:
   - what leaves your account (default-on DNS registration included);
