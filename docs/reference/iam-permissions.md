@@ -401,8 +401,9 @@ can't read, through `--iam-policy-file`. The boundary removes IAM
 administration and account-level changes from what an instance role can hold;
 it doesn't make an instance role a subset of your own permissions, which IAM
 can't express. If that matters in your account, an administrator should
-narrow the resource scopes in the boundary, or launch with `--instance-profile`
-naming a profile they manage.
+launch with `--instance-profile` naming a profile they manage. Don't edit the
+boundary by hand: `spawn setup-account` replaces a boundary that differs from
+its own.
 
 Before it creates anything, spawn reads the region's **VPC Block Public
 Access** settings with `ec2:DescribeVpcBlockPublicAccessOptions` and
@@ -471,10 +472,23 @@ don't exist yet at describe/launch time).
 `arn:aws:iam::<account>:policy/spore-host/spawn-instance-boundary` is a
 customer-managed policy, one per account, that spawn sets as the permissions
 boundary of every role it creates (`spored-instance-role`, every
-`spawn-instance-*` role, and `spawn-pool-worker-*`). It allows the services
-spawn's instance grants use (spored's self-management, the `--iam-policy`
-shorthands, task staging, FSx, DNS registration) and refuses IAM writes other
-than passing spawn's own roles to EC2. You don't write or edit it.
+`spawn-instance-*` role, and `spawn-pool-worker-*`). Its ceiling is every
+service except IAM, plus a short IAM allowlist: reads (`iam:Get*`,
+`iam:List*`, the policy simulator, the credential and last-accessed reports),
+`iam:PassRole` and `iam:CreateServiceLinkedRole`. Every other IAM action is
+outside the ceiling, so a capped role can't make IAM writes itself, whatever
+is written onto it. On top of that it denies `organizations:*`, `account:*`,
+`sts:AssumeRoot`, and `sts:AssumeRole` into another account. Two things it
+leaves to other policies: which roles `iam:PassRole` may pass is decided by
+the role's own policy, and a same-account `sts:AssumeRole` by the target
+role's trust policy. You don't write or edit it.
+
+Its schema is declared in the document. spawn v0.178.0 and later make IAM
+the allowlist above (schema 3; earlier releases enumerated denied IAM
+actions), so an administrator re-runs `spawn setup-account` from v0.178.0 or
+later in each account. A newer spawn refuses to replace a newer boundary, and
+`spawn doctor` says when the account's boundary is older or newer than the
+CLI's.
 
 Creating it needs `iam:CreatePolicy` on its name, which the policy above
 refuses on purpose: a caller who could create the boundary could choose its
