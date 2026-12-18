@@ -474,21 +474,34 @@ customer-managed policy, one per account, that spawn sets as the permissions
 boundary of every role it creates (`spored-instance-role`, every
 `spawn-instance-*` role, and `spawn-pool-worker-*`). Its ceiling is every
 service except IAM, plus a short IAM allowlist: reads (`iam:Get*`,
-`iam:List*`, the policy simulator, the credential and last-accessed reports),
-`iam:PassRole` and `iam:CreateServiceLinkedRole`. Every other IAM action is
-outside the ceiling, so a capped role can't make IAM writes itself, whatever
-is written onto it. On top of that it denies `organizations:*`, `account:*`,
-`sts:AssumeRoot`, and `sts:AssumeRole` into another account. Two things it
-leaves to other policies: which roles `iam:PassRole` may pass is decided by
-the role's own policy, and a same-account `sts:AssumeRole` by the target
-role's trust policy. You don't write or edit it.
+`iam:List*`, the policy simulator, the credential and last-accessed reports)
+and `iam:CreateServiceLinkedRole`. Every other IAM action is outside the
+ceiling, so a capped role can't make IAM writes itself, whatever is written
+onto it. `iam:PassRole` is allowed only for spawn's own instance roles
+(`spored-instance-role`, `spawn-instance-*` and `spawnd-role`), and only to
+EC2 (`iam:PassedToService` is `ec2.amazonaws.com`). On top of that it denies
+`organizations:*` and `account:*`, and every STS call that returns another
+role's credentials or a token for one: `sts:AssumeRole` (in the account or
+any other), `sts:AssumeRoleWithWebIdentity`, `sts:AssumeRoleWithSAML`,
+`sts:GetWebIdentityToken`, `sts:GetDelegatedAccessToken`,
+`sts:GetFederationToken`, `sts:GetSessionToken` and `sts:AssumeRoot`. You
+don't write or edit it.
 
-Its schema is declared in the document. spawn v0.178.0 and later make IAM
-the allowlist above (schema 3; earlier releases enumerated denied IAM
-actions), so an administrator re-runs `spawn setup-account` from v0.178.0 or
-later in each account. A newer spawn refuses to replace a newer boundary, and
-`spawn doctor` says when the account's boundary is older or newer than the
-CLI's.
+What it leaves to other policies: the other AWS services stay within the
+ceiling, so what a capped role can reach through them, such as code it
+starts under another role with `ssm:SendCommand`, `lambda:UpdateFunctionCode`
+or `codebuild:StartBuild`, depends on the policy the role carries. So does a
+token from another issuer, where an account has set one up (Cognito developer
+identities, EKS service-account tokens).
+
+Its schema is declared in the document. spawn v0.178.0 made IAM the allowlist
+above (schema 3; earlier releases enumerated denied IAM actions), and spawn
+v0.179.0 restricts `iam:PassRole` and denies STS as described (schema 4), so
+an administrator re-runs `spawn setup-account` from v0.179.0 or later in each
+account. A newer spawn refuses to replace a newer boundary, and `spawn doctor`
+says when the account's boundary is older or newer than the CLI's. Releases
+before v0.178.0 don't read the schema: `setup-account` from one of them
+replaces a newer boundary with that release's document.
 
 Creating it needs `iam:CreatePolicy` on its name, which the policy above
 refuses on purpose: a caller who could create the boundary could choose its
