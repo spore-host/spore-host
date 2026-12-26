@@ -137,6 +137,48 @@ Treat it as experimental and test it end-to-end for your topology before relying
 it; most pipelines should prefer the S3 `data_input`/`data_output` handoff above.
 :::
 
+## Notifications
+
+Set `notification_email` at the top level of the definition to one address, and
+the orchestrator emails it when the run ends:
+
+```json
+{
+  "pipeline_id": "ml-pipeline",
+  "notification_email": "you@example.com",
+  ...
+}
+```
+
+| The run ends because | Subject |
+|---|---|
+| every stage completed | `Spawn Pipeline: COMPLETED` |
+| a stage failed (with `on_failure: continue`, once the others finish) | `Spawn Pipeline: FAILED` |
+| it passed its deadline (every stage's timeout plus allowances) | `Spawn Pipeline: FAILED (deadline exceeded)` |
+| setting up its security or placement groups failed | `Spawn Pipeline: FAILED (setup)` |
+| its estimated cost passed `max_cost_usd` | `Spawn Pipeline: Budget Exceeded` |
+
+A `spawn pipeline cancel` or `launch --replace` that you run yourself sends nothing.
+
+The mail comes through Amazon SNS, from the pipeline's `spawn-pipeline-<pipeline_id>`
+topic in the orchestrator's region:
+
+- **Confirm the subscription.** When a run starts, the orchestrator subscribes the
+  address and AWS emails it a subscription confirmation. SNS delivers nothing until
+  the link in that email is followed, so a run that ends before then is not
+  reported.
+- **It lasts.** A confirmed address stays subscribed for later runs of the same
+  `pipeline_id` while the topic exists. Removing or changing `notification_email`
+  in the definition does not unsubscribe the old address yet
+  ([spawn#1790](https://github.com/spore-host/spawn/issues/1790)); use the
+  unsubscribe link in any notification.
+- **One bare address.** `spawn pipeline validate` and `launch` refuse anything else
+  (`Name <a@b.c>`, a list), which SNS would refuse. `launch` prints where
+  notifications go, and `validate` lists them.
+
+Notifications need spawn v0.184.0 or later, for the CLI and for the
+orchestrator. Before that, the address was read but never used.
+
 ## Error handling
 
 If a stage exits non-zero the pipeline stops (unless `on_failure` is `continue`). Fix the cause and re-launch — re-running `spawn pipeline launch` starts a fresh run of the definition, with its own run id, so it never reads an earlier run's results.
