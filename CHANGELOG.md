@@ -190,6 +190,12 @@ own changelogs for CLI releases.
   dev-account profile.
 
 ### Documentation
+- **Pipelines guide: `notification_email`** (#777). A new Notifications section in
+  `docs/guides/pipelines.md` covers which run endings send an email (completed,
+  failed, deadline exceeded, setup failed, budget exceeded) and that a cancel or
+  `--replace` you run sends nothing. It also says SNS sends a confirmation email
+  that must be accepted first, and that a removed address stays subscribed for now
+  (spore-host/spawn#1790). It works from spawn v0.184.0 (spore-host/spawn#1733).
 - **IAM permissions: the VPC Block Public Access reads** (spore-host/spawn#1691). The baseline's `EC2ReadAndLaunch` statement now grants five more read actions:
   - `ec2:DescribeVpcBlockPublicAccessOptions` and `ec2:DescribeVpcBlockPublicAccessExclusions`. With them, `spawn launch` and `spawn doctor` can tell when BPA would block a launch. New Isengard and Merlon accounts are created with `block-ingress`, under which a public-IP spore retires at boot.
   - `ec2:DescribeRouteTables`, `ec2:DescribeVpcEndpoints` and `ec2:DescribeNatGateways`. spawn uses them to read a `--subnet-id` subnet's route, its VPC endpoints and its NAT gateway's subnet, so a subnet behind a NAT gateway isn't refused. `--no-public-ip`'s subnet check reads the same three.
