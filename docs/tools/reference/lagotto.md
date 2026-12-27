@@ -18,6 +18,8 @@ Each section below is generated from the `lagotto` CLI itself and synced from it
 
 <!-- @include: ../../gen/lagotto/extend.md -->
 
+<!-- @include: ../../gen/lagotto/footprint.md -->
+
 <!-- @include: ../../gen/lagotto/history.md -->
 
 <!-- @include: ../../gen/lagotto/launch.md -->
