@@ -76,6 +76,8 @@ Each section below is generated from the `spawn` CLI itself and synced on every 
 
 <!-- @include: ../../gen/spawn/service.md -->
 
+<!-- @include: ../../gen/spawn/setup-account.md -->
+
 <!-- @include: ../../gen/spawn/slurm.md -->
 
 <!-- @include: ../../gen/spawn/snapshot.md -->
@@ -91,6 +93,8 @@ Each section below is generated from the `spawn` CLI itself and synced on every 
 <!-- @include: ../../gen/spawn/task.md -->
 
 <!-- @include: ../../gen/spawn/team.md -->
+
+<!-- @include: ../../gen/spawn/teardown.md -->
 
 <!-- @include: ../../gen/spawn/terminate.md -->
 
