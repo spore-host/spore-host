@@ -99,14 +99,27 @@ jobs:
             echo "$tag" > "$dest/.source-tag"
           done
 
+      # The PR is opened with a GitHub App token: not GITHUB_TOKEN, which the org
+      # forbids from creating pull requests ("GitHub Actions is not permitted to
+      # create or approve pull requests") and whose PRs would not run CI; and not
+      # a PAT, which acts as a user across every repo that user can reach and
+      # expires. The spore-host-docs App is installed on this repo alone, and the
+      # token is narrowed further to contents and pull requests here.
+      - name: Mint the docs sync token
+        id: docs-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.DOCS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DOCS_APP_PRIVATE_KEY }}
+          owner: spore-host
+          repositories: spore-host
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Open sync PR
         uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1
         with:
-          # Use the DOCS_SYNC_TOKEN PAT, not GITHUB_TOKEN: the org forbids Actions
-          # from creating pull requests ("GitHub Actions is not permitted to create
-          # or approve pull requests"), and a PAT acts as a user, bypassing that
-          # restriction without loosening the org-wide policy.
-          token: ${{ secrets.DOCS_SYNC_TOKEN }}
+          token: ${{ steps.docs-token.outputs.token }}
           branch: sync/cli-docs
           title: 'docs: sync generated CLI reference'
           commit-message: 'docs: sync generated CLI reference from latest tags'
