@@ -15,6 +15,13 @@ own changelogs for CLI releases.
 
 ### Security
 
+- **The CLI docs sync opens its PR with a GitHub App token, not a PAT**
+  (`sync-cli-docs.yaml`). The `spore-host-docs` App is installed on this repo
+  alone, and each run mints a token limited to contents and pull requests
+  here (`DOCS_APP_CLIENT_ID`, `DOCS_APP_PRIVATE_KEY`). The `DOCS_SYNC_TOKEN`
+  PAT it replaces reached every repo its owner could and expired. lagotto and
+  truffle dispatch the sync with the same App.
+
 - **CI builds, tests and vuln-scans with Go 1.26.12** (`ci.yml`,
   `security.yml`), for the Go advisories published 2026-12-08 and fixed in
   1.26.12: GO-2026-7037, GO-2026-7039, GO-2026-7049 and GO-2026-7051. It was
