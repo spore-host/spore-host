@@ -117,6 +117,7 @@ jobs:
           permission-pull-requests: write
 
       - name: Open sync PR
+        id: cpr
         uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1
         with:
           token: ${{ steps.docs-token.outputs.token }}
@@ -131,3 +132,17 @@ jobs:
             The reference is generated + drift-gated in the CLI repos; this PR only
             updates the vendored copy. Merging deploys via `docs.yaml`.
           delete-branch: true
+
+      # Auto-merge the sync PR (#780). It held only vendored, drift-gated
+      # reference, but nothing ever merged it: #713 sat open from 2026-11-12 to
+      # 2026-12-27 while the site served six-week-old CLI references. GitHub
+      # merges it once main's required checks pass (the docs build and link
+      # check among them), so a sync that breaks the build still waits for a
+      # person. Uses the App token: GITHUB_TOKEN may not act on pull requests
+      # here, and a merge it made would not run the docs deploy.
+      - name: Auto-merge the sync PR
+        if: steps.cpr.outputs.pull-request-number != '' && steps.cpr.outputs.pull-request-operation != 'closed'
+        env:
+          GH_TOKEN: ${{ steps.docs-token.outputs.token }}
+          PR: ${{ steps.cpr.outputs.pull-request-number }}
+        run: gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --squash
