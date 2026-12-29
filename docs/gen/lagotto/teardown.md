@@ -64,6 +64,18 @@ is attached to it: while any user, group or role has it, it is kept and reported
 (detach it yourself first if you mean to remove it). A policy of that name without
 lagotto's lagotto:managed=cli tag is left in place and reported.
 
+--iam-roles also deletes each region's empty lagotto-teardown schedule group
+(lagotto#382). A poller's idle teardown leaves it: its one-shot jobs, which
+remove the poller's function and log group, run from it as the invoke role.
+Only a group tagged spore-host:managed-by=lagotto is deleted, and only once no
+schedule is left in it, listed again right before the delete (deleting a group
+deletes its schedules). A job still pending in any region refuses the whole
+run, the IAM roles included; a group of that name without lagotto's tag is left
+in place and reported. It then waits, up to 2 minutes, until each deleted
+group is gone rather than DELETING, so that 'lagotto footprint' no longer
+lists it; one still DELETING then is reported, and EventBridge Scheduler
+finishes it.
+
 The account-wide resources are removed by one code path, the same one the lazy
 last mile uses (lagotto#340, #346): under lagotto's global teardown lease
 (tool#lagotto#global in the spore-host-lifecycle table of the partition's control
@@ -116,7 +128,7 @@ lagotto teardown [flags]
 | Flag | Short | Type | Default | Description |
 |------|-------|------|---------|-------------|
 | `--force` |  | bool |  | Delete even if the tables still contain records |
-| `--iam-roles` |  | bool |  | Also delete lagotto's account-global IAM roles (the poller's two and its instance role) and the lagotto-cli-user policy (once nothing is attached to it), under the global teardown lease; refused while a poller, a pending teardown job or a live lifecycle item exists in any region |
+| `--iam-roles` |  | bool |  | Also delete lagotto's account-global IAM roles (the poller's two and its instance role), the lagotto-cli-user policy (once nothing is attached to it) and each region's empty lagotto-teardown schedule group, under the global teardown lease; refused while a poller, a pending teardown job or a live lifecycle item exists in any region |
 | `--mode` |  | string | `report` | With --plan: report (say what would be deleted; the default) or reap (delete; needs --yes) |
 | `--plan` |  | string |  | Execute a footprint plan: the JSON 'lagotto footprint -o json' writes, from a file or - for stdin |
 | `--yes` |  | bool |  | With --plan --mode reap: confirm the deletion |
