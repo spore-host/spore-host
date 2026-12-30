@@ -52,13 +52,26 @@ from "default". It stays in "default" (deploy says why) while a legacy
 CloudFormation stack owns it or the IAM policies predate the group: run 'lagotto
 setup' and then deploy again.
 
-Use --teardown to delete the poller's schedule (in either group), Lambda, log
-group and SNS topic in this region, then the schedule group once nothing is left
-in it, and then the default artifact bucket lagotto-lambda-&lt;account&gt;-&lt;region&gt; with every object version in
-it. The bucket is deleted only when this account owns it and it carries the
-lagotto:managed=cli tag, which deploy writes when it creates the bucket and
-back-fills on an existing default-named bucket. A --lambda-bucket you supplied
-is never tagged or deleted. --teardown deletes nothing in a region a
+Use --teardown to delete the poller's schedule, Lambda, log group and SNS topic
+in this region, then the schedule group once nothing is left in it, and then the
+default artifact bucket lagotto-lambda-&lt;account&gt;-&lt;region&gt; with every object
+version in it. Each is deleted only when its tags say it is lagotto's: tagged
+spore-host:managed-by=lagotto, and not spore-host:role=service, spore.host's own
+service (lagotto#412). A name alone is not lagotto's, and one that only has
+lagotto's name is left in place and reported, with the command to delete it
+yourself. A schedule takes no tags and carries its schedule group's, so the
+poller schedule in the "lagotto" group goes when the group is lagotto's, and one
+still in the "default" group (made before lagotto#324) is left: 'lagotto deploy'
+moves it. The function's tags are read with lambda:ListTags. A log group with no
+tags at all also goes with lagotto's function, since Lambda recreates a deleted
+one untagged. What something left in place depends on is left too: a schedule
+left keeps the function it invokes, and a function left keeps its log group and
+topic. One whose tags cannot be read is left, the rest of the poller is
+deleted, the bucket waits for a re-run, and the command fails naming it. The
+bucket is deleted only when this account owns it
+and it also carries the lagotto:managed=cli tag; deploy writes both when it
+creates the bucket and back-fills them on an existing default-named bucket. A
+--lambda-bucket you supplied is never tagged or deleted. --teardown deletes nothing in a region a
 CloudFormation stack owns: one where any of lagotto's resources (the poller
 function, its topic or log group, the artifact bucket or a table) is tagged
 aws:cloudformation:stack-name by a stack that is not gone, or by one that cannot
