@@ -72,7 +72,7 @@ lagotto setup [flags]
 | `--config-bucket` |  | stringArray |  | Let the lagotto-cli-user policy read s3:// spawn configs from this bucket (repeatable; s3:GetObject on its objects). Kept on later runs until revoked. |
 | `--instance-role` |  | stringArray |  | Authorize the hosted poller to launch with this existing IAM role when a watch's spawn_config names it in iam_role (repeatable). Setup adds spawn's spored/SSM baseline to the role and creates its instance profile; the poller may then only pass it to EC2. Every lagotto user can launch with an authorized role, so authorize only roles whose permissions they may all have. |
 | `--revoke-config-bucket` |  | stringArray |  | Remove a bucket granted with --config-bucket (repeatable). Takes precedence over --config-bucket for the same name. |
-| `--revoke-instance-role` |  | stringArray |  | Remove a previously authorized instance role (repeatable), and the instance profile setup created for it. Takes precedence over --instance-role for the same name. |
+| `--revoke-instance-role` |  | stringArray |  | Remove a previously authorized instance role (repeatable), and the instance profile setup created for it, when that profile is tagged spore-host:managed-by=lagotto (the role itself is never changed). Takes precedence over --instance-role for the same name. |
 | `--revoke-sagemaker-role` |  | stringArray |  | Remove a previously authorized SageMaker execution role ARN (repeatable). Takes precedence over --sagemaker-role. |
 | `--sagemaker-role` |  | stringArray |  | Authorize the hosted poller to pass this SageMaker execution role (full role ARN, repeatable) for --service sagemaker watches. A job spec naming any other RoleArn fails at submit. Every lagotto user can submit jobs with an authorized role. |
 

@@ -18,6 +18,13 @@ rate until its 30-minute window ends, so release it as soon as you know you
 won't launch into it. The watch keeps its matched status. Releasing a
 reservation that already expired or was already released is not an error.
 
+cancel releases a reservation only when its tags say a hold of lagotto's
+made it: spore-host:managed-by=lagotto (and not spore-host:role=service) and
+lagotto:managed=true, which every hold carries (lagotto#412). One that does
+not is left in place, never released, and cancel says why and how to release
+it yourself; so is one whose tags cannot be read (ec2:DescribeCapacityReservations).
+For a fired hold that is an error; an active watch is cancelled all the same.
+
 A scheduled launch: the launch is marked cancelled, then its EventBridge
 schedule and any boundary-retry schedules (-r&lt;n&gt;) are deleted. A schedule that
 is already gone is not an error. A one-shot launch that already fired is
