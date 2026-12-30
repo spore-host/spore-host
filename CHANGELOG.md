@@ -205,6 +205,22 @@ own changelogs for CLI releases.
   dev-account profile.
 
 ### Documentation
+- **Leave no trace: the page describes released behaviour** (#790). It now
+  matches spawn v0.188.0, lagotto v0.85.0, calque v0.11.0 and libs v0.64.0.
+  - Idle teardown deletes: lagotto's poller from lagotto v0.78.0, spawn's
+    account-idle sweep and calque's part of it from spawn v0.180.0 (default
+    `report`), and lagotto's CLI last mile, which reaps by default from
+    lagotto v0.81.0. A self-hosted reaper's removal of itself, and spawn's
+    and calque's last mile, still only report.
+  - `spawn teardown --mode reap` takes the lease, and the page shows it.
+  - Footprints report only `tagged` and `foreign` ownership. A resource two
+    tools claim is never deleted by either.
+  - New sections on `spawn footprint --adopt` and on one claimer per
+    resource. The opt-out table adds `--calque-idle report` and
+    `SPORE_LASTMILE=report`.
+  - Fixes: `lagotto-cli-user` is a policy, and lagotto never detaches it;
+    lagotto's one-shot jobs run at +92 and +107 min; the reaper's artifact
+    bucket goes only when tagged `spore-host:managed-by=spawn`.
 - **Pipelines guide: `notification_email`** (#777). A new Notifications section in
   `docs/guides/pipelines.md` covers which run endings send an email (completed,
   failed, deadline exceeded, setup failed, budget exceeded) and that a cancel or
