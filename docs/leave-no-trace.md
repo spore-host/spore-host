@@ -38,8 +38,10 @@ reap in its own release:
 
 Still report-only: a self-hosted reaper's removal of itself
 ([spawn#1761](https://github.com/spore-host/spawn/issues/1761)), and spawn's
-and calque's CLI last mile. Setting either to `reap` only reports, and says
-so. The tracking epic is
+and calque's CLI last mile
+([spawn#1824](https://github.com/spore-host/spawn/issues/1824),
+[calque#271](https://github.com/spore-host/calque/issues/271)). Setting
+either to `reap` only reports, and says so. The tracking epic is
 [spore-host#752](https://github.com/spore-host/spore-host/issues/752).
 :::
 
