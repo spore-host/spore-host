@@ -19,11 +19,19 @@ role and its instance profiles, the instance profile 'setup' created for each
 authorized instance role (and that role, which is yours), and the
 lagotto-cli-user policy with how many principals it is attached to.
 
-OWNERSHIP is "tagged" for a resource tagged spore-host:managed-by=lagotto,
-"legacy-name" for one that only has lagotto's name (made before lagotto#324
-tagged everything; reported, never deleted), and "foreign" for one that is not
-lagotto's (an authorized instance role). A schedule cannot be tagged and carries
-its group's tags.
+OWNERSHIP is "tagged" for a resource tagged spore-host:managed-by=lagotto, the
+only thing that makes a resource lagotto's (lagotto#329), and "foreign" for
+everything else listed, which is never deleted: an authorized instance role
+(yours), and a resource that only has one of lagotto's names (an older
+lagotto's, made before lagotto#324 tagged everything, or anyone else's). Such
+a name match is listed because it holds a name lagotto uses, and because a
+teardown keeps what it depends on while it stays; 'lagotto setup' and
+'lagotto deploy' tag what an older lagotto made. A schedule cannot be tagged and
+carries its group's tags: a lagotto-* schedule in the "default" group is
+foreign. A resource tagged spore-host:role=service is spore.host's own service
+and never lagotto's: it is not listed (one that also carries lagotto's tag is
+listed as foreign). No legacy tag (lagotto:managed, spawn:managed) makes
+anything lagotto's.
 
 CLASS is:
   active     in use: the tables, poller, topic and bucket of a region where a
