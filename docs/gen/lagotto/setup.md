@@ -53,8 +53,13 @@ deletes the policy.
 Everything setup creates is tagged spore-host:managed-by=lagotto (with
 spore-host:scope, :created, :schema, :component and :owner, your aws:userid),
 and the tables, roles, instance profiles and policy an older lagotto created
-without those tags gain them. An administrator's own role authorized with
---instance-role is never tagged.
+without those tags gain them. lagotto-instance-role, its profile and the
+profiles setup created for authorized roles, where tagged
+spore-host:managed-by=lagotto, also lose the spawn:managed, spawn:created-by,
+spawn:created-at and spawn:created tags spawn's library added before spawn
+v0.186.0 (this needs iam:UntagRole and iam:UntagInstanceProfile; without them
+setup warns and goes on). An administrator's own role authorized with
+--instance-role is never tagged or untagged.
 
 ```
 lagotto setup [flags]
